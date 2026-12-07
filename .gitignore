@@ -1,0 +1,17 @@
+# Build artifacts
+dist/
+build/
+*.exe
+*.zip
+*.msix
+*.pdb
+*.tmp
+*.bak
+
+# IDE
+.vs/
+bin/
+obj/
+*.user
+*.suo
+__pycache__/

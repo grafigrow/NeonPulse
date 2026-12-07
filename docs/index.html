@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NeonPulse by GrafiGrow — 60-Second Synthwave Reflex Arcade</title>
+<meta name="description" content="Free, 100% offline synthwave reflex arcade game for Windows 10 & 11. Dodge laser barriers, trigger near-miss slow-mo combos, Phase Dash through gates, and copy score cards.">
+<link rel="icon" href="favicon.ico">
+<meta property="og:title" content="NeonPulse by GrafiGrow — Synthwave Reflex Arcade">
+<meta property="og:description" content="Free, 100% offline Windows arcade game with Endless, Daily Seed, and 60s Blitz modes.">
+<meta property="og:image" content="https://grafigrow.github.io/NeonPulse/social-banner.png">
+<style>
+  :root { --bg: #0a0c18; --panel: #11162a; --cyan: #00e5ff; --pink: #ff2e93; --gold: #ffd640; --text: #edf2ff; --muted: #9aa7c7; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: radial-gradient(circle at 50% 0%, #1c1038 0%, var(--bg) 55%); color: var(--text); font-family: "Segoe UI", system-ui, sans-serif; line-height: 1.6; }
+  .wrap { max-width: 1020px; margin: 0 auto; padding: 40px 20px 72px; }
+  .hero { text-align: center; margin-bottom: 34px; }
+  .badge { display: inline-block; padding: 5px 14px; border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: .08em; color: var(--cyan); background: rgba(0,229,255,.12); border: 1px solid rgba(0,229,255,.35); margin-bottom: 14px; }
+  h1 { font-size: clamp(2.3rem, 5vw, 3.6rem); font-weight: 900; letter-spacing: .04em; background: linear-gradient(90deg, #fff, var(--cyan), var(--pink)); -webkit-background-clip: text; color: transparent; }
+  .lead { max-width: 680px; margin: 12px auto 24px; color: var(--muted); font-size: 1.08rem; }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-bottom: 28px; }
+  .btn { text-decoration: none; font-weight: 700; padding: 13px 24px; border-radius: 10px; font-size: 15px; transition: transform .15s ease; }
+  .btn:hover { transform: translateY(-2px); }
+  .btn-primary { background: linear-gradient(135deg, var(--cyan), #0099ff); color: #060914; }
+  .btn-secondary { background: var(--panel); color: #fff; border: 1px solid rgba(255,46,147,.5); }
+  .btn-ghost { background: transparent; color: var(--muted); border: 1px solid rgba(255,255,255,.16); }
+  .demo-box { background: var(--panel); border: 1px solid rgba(0,229,255,.35); border-radius: 16px; padding: 16px; box-shadow: 0 20px 60px rgba(0,0,0,.6); margin-bottom: 36px; }
+  .demo-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 13px; color: var(--cyan); font-weight: 700; flex-wrap: wrap; gap: 8px; }
+  canvas { width: 100%; max-width: 960px; height: 340px; display: block; margin: 0 auto; border-radius: 10px; background: #070913; cursor: pointer; touch-action: none; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 36px; }
+  .card { background: var(--panel); border: 1px solid rgba(255,255,255,.08); border-radius: 14px; padding: 20px; }
+  .card h3 { color: var(--cyan); font-size: 1.05rem; margin-bottom: 6px; }
+  .card p { color: var(--muted); font-size: .94rem; }
+  footer { text-align: center; color: var(--muted); font-size: .9rem; border-top: 1px solid rgba(255,255,255,.08); padding-top: 24px; }
+  footer a { color: var(--cyan); text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <span class="badge">100% OFFLINE · ZERO ADS · FREE OPEN SOURCE</span>
+    <h1>NEONPULSE</h1>
+    <p class="lead">60-second synthwave reflex arcade for Windows 10 &amp; 11. Zip across cyber lanes, hit near-miss slow-mo combos, Phase Dash through barriers, and flex 1200x630 score cards.</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="https://github.com/grafigrow/NeonPulse/releases/latest/download/NeonPulse-v1.0.0-Setup.exe">Download Windows Setup</a>
+      <a class="btn btn-secondary" href="https://github.com/grafigrow/NeonPulse/releases/latest/download/NeonPulse-v1.0.0-Portable-win.zip">Portable ZIP</a>
+      <a class="btn btn-ghost" href="https://github.com/grafigrow/NeonPulse">Source on GitHub</a>
+    </div>
+  </div>
+
+  <div class="demo-box">
+    <div class="demo-bar">
+      <span>PLAY MINI BROWSER PREVIEW (A / D or Click Left / Right · SPACE to Dash)</span>
+      <span id="hud">SCORE: 0 · BEST: 0</span>
+    </div>
+    <canvas id="cv" width="900" height="340"></canvas>
+  </div>
+
+  <div class="grid">
+    <div class="card"><h3>3 Arcade Modes</h3><p>Endless Arcade, synchronized Daily Seed Challenge, and high-pressure 60s Blitz Time Attack.</p></div>
+    <div class="card"><h3>Near-Miss Slow-Mo</h3><p>Dodge inches away from laser walls to slow time momentarily and build up to 10x score combos.</p></div>
+    <div class="card"><h3>Phase Dash Shred</h3><p>Fire Spacebar overdrive to blast directly through barriers for massive +250 shred bonuses.</p></div>
+    <div class="card"><h3>Skill-Unlocked Themes</h3><p>Earn Solar Flare, Toxic Venom, and Ultraviolet palettes strictly by beating real milestones.</p></div>
+  </div>
+
+  <footer>
+    Built by <a href="https://grafigrow.vercel.app/">GrafiGrow</a> · <a href="https://grafigrow.github.io/NetSpeedMeter/privacy.html">Privacy Policy (Zero Data Collection)</a> · MIT License
+  </footer>
+</div>
+
+<script>
+(() => {
+  const cv = document.getElementById('cv'), ctx = cv.getContext('2d'), hud = document.getElementById('hud');
+  let playing = false, lane = 2, smooth = 2, score = 0, best = 0, speed = 0.65, objs = [], cool = 0, dash = 0, charge = 1, last = performance.now();
+  function start() { playing = true; lane = 2; smooth = 2; score = 0; speed = 0.65; objs = []; cool = 0.3; dash = 0; charge = 1; }
+  function move(d) { if (!playing) start(); else lane = Math.max(0, Math.min(4, lane + d)); }
+  window.addEventListener('keydown', e => {
+    if (['ArrowLeft','a','A'].includes(e.key)) { move(-1); e.preventDefault(); }
+    else if (['ArrowRight','d','D'].includes(e.key)) { move(1); e.preventDefault(); }
+    else if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w') { if (!playing) start(); else if (charge >= 0.99) { charge = 0; dash = 0.32; } e.preventDefault(); }
+  });
+  cv.addEventListener('pointerdown', e => {
+    const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width;
+    if (!playing) start(); else if (x < 0.42) move(-1); else if (x > 0.58) move(1); else if (charge >= 0.99) { charge = 0; dash = 0.32; }
+  });
+  function pt(l, y) {
+    const hY = 64, bY = 326, p = 0.22 + 0.78 * (y * 0.45 + y * y * 0.55), hw = 410 * p;
+    return [450 + ((l - 2) / 2.25) * hw, hY + (bY - hY) * y];
+  }
+  function tick(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (playing) {
+      if (dash > 0) dash -= dt; else charge = Math.min(1, charge + dt * 0.2);
+      speed = Math.min(1.4, speed + dt * 0.014);
+      score += Math.ceil(dt * 45 * speed);
+      if (score > best) best = score;
+      smooth += (lane - smooth) * Math.min(1, dt * 18);
+      cool -= dt * speed;
+      if (cool <= 0) {
+        cool = 0.36;
+        const a = Math.floor(Math.random() * 5), b = Math.floor(Math.random() * 5);
+        objs.push({ t: 'b', l: a, y: 0.02 });
+        if (b !== a) objs.push({ t: 'b', l: b, y: 0.02 });
+      }
+      for (let i = objs.length - 1; i >= 0; i--) {
+        objs[i].y += dt * speed;
+        if (Math.abs(objs[i].y - 0.84) < 0.04 && Math.abs(objs[i].l - smooth) < 0.46) {
+          if (dash > 0) { objs.splice(i, 1); score += 200; continue; }
+          playing = false; break;
+        }
+        if (objs[i].y > 1.08) objs.splice(i, 1);
+      }
+    }
+    hud.textContent = `SCORE: ${score} · BEST: ${best} · ${charge >= 0.99 ? 'DASH READY [SPACE]' : 'CHARGING...'}`;
+    ctx.fillStyle = '#090c1a'; ctx.fillRect(0, 0, 900, 340);
+    ctx.strokeStyle = 'rgba(0,229,255,0.28)'; ctx.lineWidth = 1.5;
+    for (let l = 0; l <= 5; l++) { const a = pt(l - 0.5, 0), b = pt(l - 0.5, 1); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
+    ctx.strokeStyle = '#00e5ff'; ctx.beginPath(); ctx.moveTo(0, 64); ctx.lineTo(900, 64); ctx.stroke();
+    objs.forEach(o => {
+      const p = pt(o.l, o.y), sc = 0.25 + 0.75 * o.y, w = 74 * sc, h = 22 * sc;
+      ctx.fillStyle = '#ff2e93'; ctx.fillRect(p[0] - w / 2, p[1] - h / 2, w, h);
+      ctx.strokeStyle = '#fff'; ctx.strokeRect(p[0] - w / 2, p[1] - h / 2, w, h);
+    });
+    const sp = pt(smooth, 0.84);
+    ctx.fillStyle = dash > 0 ? '#ffd640' : '#00e5ff';
+    ctx.beginPath(); ctx.moveTo(sp[0], sp[1] - 24); ctx.lineTo(sp[0] + 28, sp[1] + 14); ctx.lineTo(sp[0], sp[1] + 4); ctx.lineTo(sp[0] - 28, sp[1] + 14); ctx.closePath(); ctx.fill();
+    if (!playing) {
+      ctx.fillStyle = 'rgba(8,10,20,0.72)'; ctx.fillRect(0, 0, 900, 340);
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 28px Segoe UI'; ctx.textAlign = 'center';
+      ctx.fillText(score > 0 ? `GAME OVER · SCORE ${score} — CLICK OR PRESS SPACE` : 'CLICK HERE OR PRESS SPACE TO PLAY PREVIEW', 450, 178);
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
