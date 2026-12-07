@@ -69,18 +69,13 @@ $stages = @(
 foreach ($s in $stages) {
     Get-Process NeonPulse -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
     Start-Sleep -Milliseconds 250
-    $proc = Start-Process -FilePath $ExePath -ArgumentList "--showcase", "$($s.Stage)" -PassThru
+    $proc = Start-Process -FilePath $ExePath -ArgumentList "--showcase", "$($s.Stage)", "--fullscreen" -PassThru
     Start-Sleep -Seconds 2
     $wins = [NpCapHelper]::FindPidWindows([uint32]$proc.Id, "NeonPulse by GrafiGrow")
     if ($wins.Count -gt 0) {
         $mHwnd = $wins[0]
-        $mr = New-Object NpCapHelper+RECT
-        [NpCapHelper]::GetWindowRect($mHwnd, [ref]$mr) | Out-Null
         $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
-        $wa = [System.Windows.Forms.Screen]::PrimaryScreen.WorkingArea
-        $mx = [int](($bounds.Width - ($mr.Right - $mr.Left)) / 2)
-        $my = [int](($wa.Bottom - ($mr.Bottom - $mr.Top)) / 2)
-        [NpCapHelper]::SetWindowPos($mHwnd, [IntPtr](-1), $mx, $my, 0, 0, 0x0001) | Out-Null
+        [NpCapHelper]::SetWindowPos($mHwnd, [IntPtr](-1), 0, 0, $bounds.Width, $bounds.Height, 0x0040) | Out-Null
         Start-Sleep -Milliseconds 350
         Save-FullScreen $s.File
     }

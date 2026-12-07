@@ -635,6 +635,7 @@ namespace NeonPulse
                 ElapsedSec = 27.4;
                 Speed = 0.94f;
                 DashCharge = 1.0f;
+                InvulnTimer = 0f;
                 HasShield = true;
                 TargetLane = 2;
                 SmoothLane = 2.05f;

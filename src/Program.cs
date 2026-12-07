@@ -15,12 +15,14 @@ namespace NeonPulse
         {
             bool selfTest = false;
             int showcaseStage = -1;
+            bool fullScreen = false;
 
             if (args != null)
             {
                 for (int i = 0; i < args.Length; i++)
                 {
                     if (string.Equals(args[i], "--selftest", StringComparison.OrdinalIgnoreCase)) selfTest = true;
+                    else if (string.Equals(args[i], "--fullscreen", StringComparison.OrdinalIgnoreCase)) fullScreen = true;
                     else if (string.Equals(args[i], "--showcase", StringComparison.OrdinalIgnoreCase) && i + 1 < args.Length)
                     {
                         int.TryParse(args[++i], out showcaseStage);
@@ -50,6 +52,12 @@ namespace NeonPulse
             }
 
             GameMainForm form = new GameMainForm(null);
+            if (fullScreen)
+            {
+                form.FormBorderStyle = FormBorderStyle.None;
+                form.WindowState = FormWindowState.Maximized;
+                form.TopMost = true;
+            }
             if (showcaseStage >= 0) form.FreezeForShowcase(showcaseStage);
             Application.Run(form);
 

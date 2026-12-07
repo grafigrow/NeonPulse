@@ -531,9 +531,9 @@ namespace NeonPulse
                 g.DrawString(comboStr, fNum, engine.Combo >= 5 ? gld : (engine.Combo > 1 ? sec : dim), (w - cmSz.Width) * 0.5f, S(28));
 
                 // Right: Dash bar + Mute pill + Pause pill
-                int barW = S(150);
-                int barX = w - barW - S(168);
-                int barY = S(26);
+                int barW = S(160);
+                int barX = w - barW - S(204);
+                int barY = S(28);
                 g.DrawString(engine.DashCharge >= 0.99f ? "PHASE DASH READY [SPACE]" : "CHARGING DASH...", fSub, engine.DashCharge >= 0.99f ? pri : dim, barX, S(8));
                 using (SolidBrush barBg = new SolidBrush(Color.FromArgb(30, 40, 66)))
                 using (SolidBrush barFill = new SolidBrush(engine.DashCharge >= 0.99f ? th.Primary : th.Secondary))
