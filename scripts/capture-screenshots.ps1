@@ -3,61 +3,15 @@ $RootDir = Split-Path -Parent $PSScriptRoot
 $OutDir = Join-Path $RootDir "store-assets\screenshots"
 New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
 $ExePath = Join-Path $RootDir "dist\NeonPulse.exe"
-if (-not (Test-Path $ExePath)) { throw "Missing $ExePath" }
+if (-not (Test-Path $ExePath)) { throw "Missing $ExePath. Run .\scripts\build.ps1 first." }
 
 Add-Type -AssemblyName System.Drawing
 Add-Type -AssemblyName System.Windows.Forms
-Add-Type @"
-using System;
-using System.Collections.Generic;
-using System.Runtime.InteropServices;
-using System.Text;
+[Reflection.Assembly]::LoadFrom($ExePath) | Out-Null
+[NeonPulse.NativeMethods]::EnableHighDpi()
 
-public class NpCapHelper {
-    [StructLayout(LayoutKind.Sequential)]
-    public struct RECT { public int Left, Top, Right, Bottom; }
-    public delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr lParam);
-    [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
-    [DllImport("user32.dll")] public static extern bool EnumWindows(EnumWindowsProc lpEnumFunc, IntPtr lParam);
-    [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr hWnd);
-    [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint lpdwProcessId);
-    [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetWindowText(IntPtr hWnd, StringBuilder lpString, int nMaxCount);
-    [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr hWnd, out RECT lpRect);
-    [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int X, int Y, int cx, int cy, uint uFlags);
-
-    public static List<IntPtr> FindPidWindows(uint pid, string titleContains) {
-        var list = new List<IntPtr>();
-        EnumWindows((h, l) => {
-            if (!IsWindowVisible(h)) return true;
-            uint p; GetWindowThreadProcessId(h, out p);
-            if (p != pid) return true;
-            RECT r; GetWindowRect(h, out r);
-            if ((r.Right - r.Left) < 20 || (r.Bottom - r.Top) < 15) return true;
-            var sb = new StringBuilder(256); GetWindowText(h, sb, 256);
-            if (string.IsNullOrEmpty(titleContains) || sb.ToString().IndexOf(titleContains, StringComparison.OrdinalIgnoreCase) >= 0) list.Add(h);
-            return true;
-        }, IntPtr.Zero);
-        return list;
-    }
-}
-"@
-[NpCapHelper]::SetProcessDPIAware() | Out-Null
-
-function Save-FullScreen([string]$fileName) {
-    $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
-    $bmp = New-Object System.Drawing.Bitmap $bounds.Width, $bounds.Height
-    $g = [System.Drawing.Graphics]::FromImage($bmp)
-    $g.CopyFromScreen($bounds.Location, [System.Drawing.Point]::Empty, $bounds.Size)
-    $outPath = Join-Path $OutDir $fileName
-    $bmp.Save($outPath, [System.Drawing.Imaging.ImageFormat]::Png)
-    $g.Dispose(); $bmp.Dispose()
-    Write-Host "Saved $outPath ($($bounds.Width)x$($bounds.Height))" -ForegroundColor Green
-}
-
-Start-Sleep -Seconds 2
-$shell = New-Object -ComObject Shell.Application
-$shell.MinimizeAll()
-Start-Sleep -Milliseconds 800
+$tmpStats = Join-Path $env:TEMP "np_cap_stats.ini"
+Remove-Item $tmpStats -Force -ErrorAction SilentlyContinue
 
 $stages = @(
     @{ Stage = 0; File = "01-title-modes-themes.png" },
@@ -67,21 +21,20 @@ $stages = @(
 )
 
 foreach ($s in $stages) {
-    Get-Process NeonPulse -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
-    Start-Sleep -Milliseconds 250
-    $proc = Start-Process -FilePath $ExePath -ArgumentList "--showcase", "$($s.Stage)", "--fullscreen" -PassThru
-    Start-Sleep -Seconds 2
-    $wins = [NpCapHelper]::FindPidWindows([uint32]$proc.Id, "NeonPulse by GrafiGrow")
-    if ($wins.Count -gt 0) {
-        $mHwnd = $wins[0]
-        $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
-        [NpCapHelper]::SetWindowPos($mHwnd, [IntPtr](-1), 0, 0, $bounds.Width, $bounds.Height, 0x0040) | Out-Null
-        Start-Sleep -Milliseconds 350
-        Save-FullScreen $s.File
-    }
-    Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
+    $form = [NeonPulse.GameMainForm]::new($tmpStats)
+    $form.FormBorderStyle = [System.Windows.Forms.FormBorderStyle]::None
+    $form.StartPosition = [System.Windows.Forms.FormStartPosition]::Manual
+    $form.Size = New-Object System.Drawing.Size(1920, 1080)
+    $form.CreateControl()
+    $form.FreezeForShowcase($s.Stage)
+    $bmp = New-Object System.Drawing.Bitmap(1920, 1080)
+    $form.DrawToBitmap($bmp, [System.Drawing.Rectangle]::new(0, 0, 1920, 1080))
+    $out = Join-Path $OutDir $s.File
+    $bmp.Save($out, [System.Drawing.Imaging.ImageFormat]::Png)
+    $bmp.Dispose()
+    $form.Dispose()
+    Write-Host "Saved full-screen $out (1920x1080)" -ForegroundColor Green
 }
 
-Start-Sleep -Milliseconds 300
-$shell.UndoMinimizeAll()
-Write-Host "ALL NEONPULSE SCREENSHOTS CAPTURED in $OutDir" -ForegroundColor Cyan
+Remove-Item $tmpStats -Force -ErrorAction SilentlyContinue
+Write-Host "ALL NEONPULSE FULL-SCREEN SCREENSHOTS CAPTURED in $OutDir" -ForegroundColor Cyan
